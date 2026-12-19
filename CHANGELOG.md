@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.1
+
+### Fixed
+
+- **Windows:** network traffic was missing on non-English Windows, because `netstat -e` labels are translated ("Octets", "バイト"). The byte counters are now read by position, in any language.
+
+### Added
+
+- **macOS network traffic** (from `netstat -ibn`), so the network chart works on every platform. Loopback, VPN tunnels and other virtual interfaces are excluded, as on Linux.
+- `LICENSE` file (ISC), so GitHub and npm show the license.
+- A "Contributing" section in the README.
+
+### Removed
+
+- The unused `public/` folder from the repository (it was never published to npm).
+
 ## 3.1.0
 
 Request metrics, health probes and an express-status-monitor drop-in. Nothing from 3.0 changes behaviour.

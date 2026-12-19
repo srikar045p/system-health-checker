@@ -216,3 +216,27 @@ test('dedupe: two different disks of the same size stay separate', () => {
     ];
     assert.deepEqual(p.rowsToDisks(rows).map((d) => d.mount), ['/data1', '/data2']);
 });
+
+test('Windows netstat -e works in any language (French, German, Japanese)', () => {
+    const fr = 'Statistiques de l\'interface\r\n\r\n                           Reçus            Envoyés\r\n\r\nOctets                    1234567890        987654321\r\nPaquets monodiffusion       123              456\r\n';
+    const de = 'Schnittstellenstatistik\r\n\r\n                           Empfangen        Gesendet\r\n\r\nBytes                    111        222\r\nUnicastpakete              3              4\r\n';
+    const ja = 'インターフェイスの統計\r\n\r\n                          受信            送信\r\n\r\nバイト                   555           666\r\nユニキャスト パケット     7             8\r\n';
+    assert.deepEqual(p.parseNetstatE(fr), { rx: 1234567890, tx: 987654321 });
+    assert.deepEqual(p.parseNetstatE(de), { rx: 111, tx: 222 });
+    assert.deepEqual(p.parseNetstatE(ja), { rx: 555, tx: 666 });
+});
+
+test('macOS netstat -ibn: Link rows only, MAC-less interfaces, VPN and loopback excluded', () => {
+    const out = [
+        'Name       Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll',
+        'lo0        16384 <Link#1>                         9000     0    9000000     9000     0    9000000     0',
+        'lo0        16384 127           127.0.0.1          9000     -    9000000     9000     -    9000000     -',
+        'en0        1500  <Link#11>   a4:83:e7:12:34:56   200000     0  250000000   150000     0   30000000     0',
+        'en0        1500  192.168.1     192.168.1.20       200000     -  250000000   150000     -   30000000     -',
+        'en5*       1500  <Link#12>   36:fa:1d:00:00:01       10     0       1000       20     0       2000     0',
+        'utun3      1380  <Link#20>                          500     0      80000      400     0      60000     0',
+        'awdl0      1500  <Link#14>   9a:00:00:00:00:01       5     0        700        6     0        800     0'
+    ].join('\n');
+    assert.deepEqual(p.parseNetstatIb(out), { rx: 250001000, tx: 30002000, interfaces: ['en0', 'en5'] });
+    assert.equal(p.parseNetstatIb('garbage'), null);
+});
