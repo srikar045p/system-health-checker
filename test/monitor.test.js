@@ -83,8 +83,7 @@ test('collects a complete, sane sample on this OS', async () => {
         assert.equal(typeof d.total, 'number', `numeric total for ${d.mount}`);
         assert.ok(d.usagePercent >= 0 && d.usagePercent <= 100);
     }
-    if (process.platform === 'darwin') assert.equal(s.net, null);
-    else assert.ok(s.net && s.net.rx_sec >= 0 && s.net.tx_sec >= 0);
+    assert.ok(s.net && s.net.rx_sec >= 0 && s.net.tx_sec >= 0, 'network speed measured on every platform');
 });
 
 test('Linux host memory usage matches MemAvailable, not MemFree', { skip: process.platform !== 'linux' }, async () => {

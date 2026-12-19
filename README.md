@@ -435,11 +435,34 @@ Set `scope: 'host'` to keep reporting the whole machine.
 | CPU usage | cgroup `cpu.stat` with a CPU limit, else `os.cpus()` | `os.cpus()` | `os.cpus()` |
 | Memory | cgroup with a memory limit, else `/proc/meminfo` (MemAvailable) | `vm_stat` | `os` module |
 | Disk usage | `fs.statfs` per local mount (remote mounts opt-in) | `df -kP` | PowerShell `Get-CimInstance` (WMIC fallback) |
-| Network traffic | `/proc/net/dev` | Not yet (`null`) | `netstat -e` |
+| Network traffic | `/proc/net/dev` | `netstat -ibn` | `netstat -e` (any Windows language) |
 | GPU name | `lspci` (once) | `system_profiler` (once) | PowerShell `Get-CimInstance` (once) |
 | Process, event loop | Node APIs | Node APIs | Node APIs |
 
 Memory values are in MB; disk values in GB; network speeds in bytes per second. A value the platform cannot measure is `null`, never `0`.
+
+## Contributing
+
+Bug reports, fixes and new features are welcome. Issues labelled [help wanted](https://github.com/srikar045p/system-health-checker/labels/help%20wanted) are good places to start.
+
+```bash
+git clone https://github.com/srikar045p/system-health-checker.git
+cd system-health-checker
+npm install
+npm test             # unit and integration tests
+npm run test:types   # TypeScript definitions
+npm run demo         # dashboard at http://localhost:3000
+```
+
+Guidelines:
+
+- Keep **zero runtime dependencies**. Dev dependencies for tests are fine.
+- Every bug fix comes with a test that fails without the fix. Platform parsers are tested against recorded command output, so Windows and macOS code can be tested on any OS.
+- Values a platform cannot measure are `null`, never `0`.
+- Add a line to `CHANGELOG.md` under an "Unreleased" heading.
+- CI runs on Linux, macOS and Windows; a pull request is merged only when it is green.
+
+Releases are described in [RELEASING.md](RELEASING.md).
 
 ## Changelog
 
@@ -447,4 +470,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-ISC
+[ISC](LICENSE)
